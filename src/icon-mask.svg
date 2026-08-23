@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <!-- Control panel nav icon: the mark alone, no tile, inheriting Craft's own colour. -->
-  <g transform="translate(-0.6 10.8) rotate(-40 50 50)">
-    <rect x="45.75" y="60" width="8.5" height="28" rx="4.25"/>
+  <g transform="rotate(-20 50 50) translate(50 50) scale(0.92) translate(-50 -50)">
+    <rect x="46.75" y="56" width="6.5" height="28" rx="3.25"/>
     <path fill-rule="evenodd" d="
-      M50,14 A18,18 0 0 1 68,32 V48 A18,18 0 0 1 50,66 A18,18 0 0 1 32,48 V32 A18,18 0 0 1 50,14 Z
-      M37.5,27 H62.5 A2.25,2.25 0 0 1 62.5,31.5 H37.5 A2.25,2.25 0 0 1 37.5,27 Z
-      M37.5,38 H62.5 A2.25,2.25 0 0 1 62.5,42.5 H37.5 A2.25,2.25 0 0 1 37.5,38 Z
-      M37.5,49 H62.5 A2.25,2.25 0 0 1 62.5,53.5 H37.5 A2.25,2.25 0 0 1 37.5,49 Z
+      M50,16 A16,16 0 0 1 66,32 V46 A16,16 0 0 1 50,62 A16,16 0 0 1 34,46 V32 A16,16 0 0 1 50,16 Z
+      M41.91,32.03 L52.13,37.50 L38.13,45.00 L55.91,54.53 L58.09,50.47 L47.87,45.00 L61.87,37.50 L44.09,27.97 Z
     "/>
   </g>
 </svg>
