@@ -1,0 +1,82 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = "Resend"|t('corndog') %}
+{% set selectedSubnavItem = 'log' %}
+{% set bodyClass = 'corndog' %}
+{% set fullPageForm = true %}
+
+{% set crumbs = [
+    { label: "Corndog"|t('corndog'), url: url('corndog') },
+    { label: message.subject ?: "(no subject)"|t('corndog'), url: url('corndog/message/' ~ message.id) },
+] %}
+
+{% do view.registerAssetBundle('justinholtweb\\corndog\\web\\assets\\cp\\CpAsset') %}
+
+{% block actionButton %}
+    <button type="submit" class="btn submit">{{ "Send it again"|t('corndog') }}</button>
+{% endblock %}
+
+{% block content %}
+    <input type="hidden" name="action" value="corndog/messages/resend">
+    <input type="hidden" name="messageId" value="{{ message.id }}">
+
+    <p class="light">
+        {{ "The message goes out again through the site’s normal mail settings, and is logged like any other send. Attachments are not resent — Corndog records what was attached, never the file."|t('corndog') }}
+    </p>
+
+    {{ forms.textField({
+        label: "To"|t('corndog'),
+        instructions: "Commas or semicolons between addresses."|t('corndog'),
+        id: 'to',
+        name: 'to',
+        value: message.toLine,
+    }) }}
+
+    {{ forms.textField({
+        label: "Cc"|t('corndog'),
+        id: 'cc',
+        name: 'cc',
+        value: message.ccAddresses|column('email')|join(', '),
+    }) }}
+
+    {{ forms.textField({
+        label: "Bcc"|t('corndog'),
+        id: 'bcc',
+        name: 'bcc',
+        value: message.bccAddresses|column('email')|join(', '),
+    }) }}
+
+    {{ forms.textField({
+        label: "Subject"|t('corndog'),
+        id: 'subject',
+        name: 'subject',
+        value: message.subject,
+    }) }}
+
+    {% if canReadBodies %}
+        {% if message.htmlBody %}
+            {{ forms.textareaField({
+                label: "HTML body"|t('corndog'),
+                id: 'htmlBody',
+                name: 'htmlBody',
+                value: message.htmlBody,
+                rows: 12,
+                class: 'code',
+            }) }}
+        {% endif %}
+
+        {% if message.textBody %}
+            {{ forms.textareaField({
+                label: "Plain text body"|t('corndog'),
+                id: 'textBody',
+                name: 'textBody',
+                value: message.textBody,
+                rows: 8,
+                class: 'code',
+            }) }}
+        {% endif %}
+    {% else %}
+        <p class="light">{{ "You do not have permission to read message bodies, so this will go out exactly as it was stored."|t('corndog') }}</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,203 @@
+/* Corndog — control panel styles. */
+
+.corndog-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.corndog-summary--tight {
+    margin-bottom: 12px;
+}
+
+.corndog-stat {
+    flex: 1 1 120px;
+    padding: 12px 14px;
+    border: 1px solid var(--hairline-color, #e3e5e8);
+    border-radius: var(--large-border-radius, 8px);
+    background: var(--gray-050, #f8f9fa);
+}
+
+.corndog-stat-number {
+    display: block;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.corndog-stat-label {
+    display: block;
+    font-size: 12px;
+    color: var(--light-text-color, #8f98a3);
+    text-transform: lowercase;
+}
+
+.corndog-stat--good .corndog-stat-number { color: var(--enabled-color, #27ab83); }
+.corndog-stat--bad .corndog-stat-number { color: var(--error-color, #cf1124); }
+
+.corndog-chart {
+    margin-bottom: 20px;
+    padding: 12px 14px 6px;
+    border: 1px solid var(--hairline-color, #e3e5e8);
+    border-radius: var(--large-border-radius, 8px);
+}
+
+.corndog-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.corndog-bar-track { fill: var(--gray-100, #f3f4f6); }
+.corndog-bar--sent { fill: var(--enabled-color, #27ab83); }
+.corndog-bar--failed { fill: var(--error-color, #cf1124); }
+.corndog-bar--blocked { fill: var(--pending-color, #f0b429); }
+.corndog-axis { stroke: var(--hairline-color, #e3e5e8); stroke-width: 1; }
+
+.corndog-chart-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--light-text-color, #8f98a3);
+}
+
+.corndog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.corndog-notice {
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border-radius: var(--large-border-radius, 8px);
+    background: var(--gray-050, #f8f9fa);
+    border-left: 3px solid var(--hairline-color, #e3e5e8);
+}
+
+.corndog-notice--warning { border-left-color: var(--pending-color, #f0b429); }
+.corndog-notice--error { border-left-color: var(--error-color, #cf1124); }
+.corndog-notice--good { border-left-color: var(--enabled-color, #27ab83); }
+.corndog-notice p { margin: 4px 0 0; }
+
+.corndog-status-label {
+    font-size: 12px;
+    color: var(--light-text-color, #8f98a3);
+}
+
+.corndog-error {
+    color: var(--error-color, #cf1124);
+}
+
+.corndog-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    background: var(--gray-100, #f3f4f6);
+    color: var(--medium-text-color, #596673);
+    white-space: nowrap;
+}
+
+.corndog-address {
+    word-break: break-word;
+}
+
+.corndog-track {
+    display: inline-block;
+    margin-right: 6px;
+    font-size: 12px;
+    color: var(--light-text-color, #8f98a3);
+}
+
+.corndog-track--on { color: var(--text-color, #3f4d5a); font-weight: 600; }
+
+.corndog-pagination {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+}
+
+.corndog-clear,
+.corndog-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.corndog-inline-form { display: inline-block; }
+
+.corndog-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.corndog-column {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.corndog-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.corndog-facts th {
+    width: 30%;
+    white-space: nowrap;
+    vertical-align: top;
+}
+
+.corndog-wrap { word-break: break-all; }
+
+.corndog-body-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.corndog-panel { margin-bottom: 20px; }
+
+.corndog-preview {
+    width: 100%;
+    height: 520px;
+    border: 1px solid var(--hairline-color, #e3e5e8);
+    border-radius: var(--large-border-radius, 8px);
+    background: #fff;
+}
+
+.corndog-source {
+    max-height: 520px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--hairline-color, #e3e5e8);
+    border-radius: var(--large-border-radius, 8px);
+    background: var(--gray-050, #f8f9fa);
+    font-size: 12px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.corndog-widget-list {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.corndog-widget-list li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--hairline-color, #e3e5e8);
+    font-size: 13px;
+}
+
+.corndog-settings hr { margin: 24px 0; }

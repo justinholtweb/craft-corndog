@@ -1,0 +1,227 @@
+{% import "_includes/forms" as forms %}
+
+<div class="corndog-settings">
+    <p class="light">
+        {{ "Corndog logs every message that goes through Craft’s mailer — system emails, Commerce, Formie, Freeform, the contact form, a `craft.app.mailer` call in a template, and any plugin that has not been written yet. Anything that bypasses Craft and talks to a mail server itself is invisible to it, and to Craft."|t('corndog') }}
+    </p>
+
+    {{ forms.lightswitchField({
+        label: "Log outgoing email"|t('corndog'),
+        instructions: "The master switch. Off, Corndog records nothing and changes nothing about how mail is sent."|t('corndog'),
+        id: 'enabled',
+        name: 'enabled',
+        on: settings.enabled,
+    }) }}
+
+    <hr>
+    <h2>{{ "What to keep"|t('corndog') }}</h2>
+
+    {{ forms.lightswitchField({
+        label: "Store the HTML body"|t('corndog'),
+        instructions: "What the email actually said is the question this log exists to answer. Turn it off for sites whose emails carry things that should not sit in the database twice."|t('corndog'),
+        id: 'storeHtmlBody',
+        name: 'storeHtmlBody',
+        on: settings.storeHtmlBody,
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: "Store the plain-text body"|t('corndog'),
+        id: 'storeTextBody',
+        name: 'storeTextBody',
+        on: settings.storeTextBody,
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: "Store the headers"|t('corndog'),
+        instructions: "Message-ID, the ones your delivery service adds, and anything a plugin set. This is what a host asks for when you ask them what happened to an email."|t('corndog'),
+        id: 'storeHeaders',
+        name: 'storeHeaders',
+        on: settings.storeHeaders,
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: "Note attachments"|t('corndog'),
+        instructions: "Names, types and sizes. Never the file itself — an email log is not a backup of every invoice PDF the site has ever sent."|t('corndog'),
+        id: 'storeAttachmentDetails',
+        name: 'storeAttachmentDetails',
+        on: settings.storeAttachmentDetails,
+    }) }}
+
+    {{ forms.textField({
+        label: "Longest body to store"|t('corndog'),
+        instructions: "In kilobytes. Anything longer is stored truncated, with a note where it was cut."|t('corndog'),
+        id: 'maxBodySize',
+        name: 'maxBodySize',
+        value: settings.maxBodySize,
+        size: 8,
+        type: 'number',
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: "Record IP addresses"|t('corndog'),
+        instructions: "Of whoever triggered the send, and of whoever opened a tracked message."|t('corndog'),
+        id: 'storeIpAddresses',
+        name: 'storeIpAddresses',
+        on: settings.storeIpAddresses,
+        toggle: 'anonymise-ip',
+    }) }}
+
+    <div id="anonymise-ip" class="{{ not settings.storeIpAddresses ? 'hidden' }}">
+        {{ forms.lightswitchField({
+            label: "Blur them"|t('corndog'),
+            instructions: "Drops the last part of the address. The useful question is which office an email came from, not which desk."|t('corndog'),
+            id: 'anonymiseIpAddresses',
+            name: 'anonymiseIpAddresses',
+            on: settings.anonymiseIpAddresses,
+        }) }}
+    </div>
+
+    <hr>
+    <h2>{{ "How long to keep it"|t('corndog') }}</h2>
+
+    <p class="light">{{ "Trimming happens during Craft’s garbage collection, so nobody’s password reset pays for it. You can also run it yourself with `craft corndog/email/prune`."|t('corndog') }}</p>
+
+    {{ forms.textField({
+        label: "Days to keep"|t('corndog'),
+        instructions: "0 keeps everything, forever, at whatever size that turns out to be."|t('corndog'),
+        id: 'retentionDays',
+        name: 'retentionDays',
+        value: settings.retentionDays,
+        size: 8,
+        type: 'number',
+    }) }}
+
+    {{ forms.textField({
+        label: "Most rows to keep"|t('corndog'),
+        instructions: "The oldest go first. 0 means no cap — a site that sends in bursts will hit this long before anything ages out."|t('corndog'),
+        id: 'maxRows',
+        name: 'maxRows',
+        value: settings.maxRows,
+        size: 8,
+        type: 'number',
+    }) }}
+
+    <hr>
+    <h2>{{ "Tracking"|t('corndog') }}</h2>
+
+    <p class="light">
+        {{ "Both of these are off until you switch them on. Knowing whether a named person opened an email is personal data in most of the world, and that is your decision to make, not a plugin’s. Tell people you do it, and give them a way to say no."|t('corndog') }}
+    </p>
+
+    {{ forms.lightswitchField({
+        label: "Count opens"|t('corndog'),
+        instructions: "Adds a 1×1 image to HTML messages. Mail clients that block images never load it, so an unopened message and a cautious reader look identical here."|t('corndog'),
+        id: 'trackOpens',
+        name: 'trackOpens',
+        on: settings.trackOpens,
+    }) }}
+
+    {{ forms.lightswitchField({
+        label: "Count clicks"|t('corndog'),
+        instructions: "Rewrites links so they pass through this site first. Add `data-corndog-ignore` to any link you want left exactly as it is."|t('corndog'),
+        id: 'trackClicks',
+        name: 'trackClicks',
+        on: settings.trackClicks,
+    }) }}
+
+    {{ forms.editableTableField({
+        label: "Links never to rewrite"|t('corndog'),
+        instructions: "Globs. Unsubscribe links are the one that matters: routing that click through a tracker is tracking the one click somebody made specifically to stop being tracked."|t('corndog'),
+        id: 'ignoredLinkPatterns',
+        name: 'ignoredLinkPatterns',
+        cols: {
+            pattern: { heading: "Pattern"|t('corndog'), type: 'singleline' },
+        },
+        rows: settings.ignoredLinkPatterns|map(pattern => { pattern: pattern }),
+        addRowLabel: "Add a pattern"|t('corndog'),
+        allowAdd: true,
+        allowDelete: true,
+        allowReorder: true,
+    }) }}
+
+    <hr>
+    <h2>{{ "Delivery overrides"|t('corndog') }}</h2>
+
+    {{ forms.lightswitchField({
+        label: "Stop sending"|t('corndog'),
+        instructions: "Log every message and deliver none of them. This is the switch for a staging site restored from a production database, where the addresses in it belong to real customers."|t('corndog'),
+        id: 'stopSending',
+        name: 'stopSending',
+        on: settings.stopSending,
+    }) }}
+
+    {{ forms.textField({
+        label: "Send everything to"|t('corndog'),
+        instructions: "One address that replaces every recipient. Craft has `testToEmailAddress` in `config/general.php` for the same job; use whichever fits where your settings live."|t('corndog'),
+        id: 'redirectAllTo',
+        name: 'redirectAllTo',
+        value: settings.redirectAllTo,
+        type: 'email',
+        errors: settings.getErrors('redirectAllTo'),
+    }) }}
+
+    {{ forms.editableTableField({
+        label: "Blind-copy everything to"|t('corndog'),
+        instructions: "A copy of every outgoing message. Worth remembering that this includes password resets."|t('corndog'),
+        id: 'bccAll',
+        name: 'bccAll',
+        cols: {
+            address: { heading: "Address"|t('corndog'), type: 'singleline' },
+        },
+        rows: settings.bccAll|map(address => { address: address }),
+        addRowLabel: "Add an address"|t('corndog'),
+    }) }}
+
+    <hr>
+    <h2>{{ "When sending breaks"|t('corndog') }}</h2>
+
+    {{ forms.lightswitchField({
+        label: "Email me about failures"|t('corndog'),
+        instructions: "An expired API key or a changed SMTP password is silent — the site carries on, and nobody finds out until a customer says they never got their receipt."|t('corndog'),
+        id: 'alertOnFailure',
+        name: 'alertOnFailure',
+        on: settings.alertOnFailure,
+        toggle: 'alert-settings',
+    }) }}
+
+    <div id="alert-settings" class="{{ not settings.alertOnFailure ? 'hidden' }}">
+        {{ forms.textField({
+            label: "Send the alert to"|t('corndog'),
+            instructions: "Empty uses the system email address — which is worth a thought, since that address is reached through the transport that just failed."|t('corndog'),
+            id: 'alertTo',
+            name: 'alertTo',
+            value: settings.alertTo,
+            type: 'email',
+            errors: settings.getErrors('alertTo'),
+        }) }}
+
+        {{ forms.textField({
+            label: "Failures needed"|t('corndog'),
+            instructions: "One failure is usually a bad address. Several together is usually the transport."|t('corndog'),
+            id: 'alertThreshold',
+            name: 'alertThreshold',
+            value: settings.alertThreshold,
+            size: 6,
+            type: 'number',
+        }) }}
+
+        {{ forms.textField({
+            label: "Counted over, in minutes"|t('corndog'),
+            id: 'alertWindow',
+            name: 'alertWindow',
+            value: settings.alertWindow,
+            size: 6,
+            type: 'number',
+        }) }}
+
+        {{ forms.textField({
+            label: "Quiet period between alerts, in minutes"|t('corndog'),
+            instructions: "So a transport that is down cannot mail you once per send."|t('corndog'),
+            id: 'alertCooldown',
+            name: 'alertCooldown',
+            value: settings.alertCooldown,
+            size: 6,
+            type: 'number',
+        }) }}
+    </div>
+</div>

@@ -1,0 +1,56 @@
+{
+    "name": "justinholtweb/craft-corndog",
+    "description": "Every email Craft sends, logged, tracked and testable — system messages, Commerce, form notifications and anything else that goes through Craft’s mailer.",
+    "homepage": "https://justinholt.com/plugins/craft-corndog",
+    "version": "5.0.0",
+    "type": "craft-plugin",
+    "keywords": [
+        "craftcms",
+        "craft-plugin",
+        "email",
+        "mail",
+        "email-log",
+        "smtp",
+        "tracking",
+        "deliverability"
+    ],
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Justin Holt",
+            "homepage": "https://justinholt.com"
+        }
+    ],
+    "support": {
+        "email": "justin@justinholt.com",
+        "issues": "https://github.com/justinholtweb/craft-corndog/issues",
+        "source": "https://github.com/justinholtweb/craft-corndog"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "craftcms/cms": "^5.3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "justinholtweb\\corndog\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "craftcms/plugin-installer": true,
+            "yiisoft/yii2-composer": true
+        }
+    },
+    "extra": {
+        "name": "Corndog",
+        "handle": "corndog",
+        "developer": "Justin Holt",
+        "developerUrl": "https://justinholt.com",
+        "documentationUrl": "https://justinholt.com/plugins/craft-corndog/docs",
+        "changelogUrl": "https://raw.githubusercontent.com/justinholtweb/craft-corndog/main/CHANGELOG.md",
+        "class": "justinholtweb\\corndog\\Plugin"
+    }
+}

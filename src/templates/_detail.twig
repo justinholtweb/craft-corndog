@@ -1,0 +1,214 @@
+{% extends "_layouts/cp" %}
+
+{% set title = message.subject ?: "(no subject)"|t('corndog') %}
+{% set selectedSubnavItem = 'log' %}
+{% set bodyClass = 'corndog' %}
+
+{% set crumbs = [
+    { label: "Corndog"|t('corndog'), url: url('corndog') },
+    { label: "Email log"|t('corndog'), url: url('corndog') },
+] %}
+
+{% do view.registerAssetBundle('justinholtweb\\corndog\\web\\assets\\cp\\CpAsset') %}
+
+{% block content %}
+    <div class="corndog-detail-header">
+        <span class="status {{ message.statusColour }}"></span>
+        <strong>{{ message.statusLabel }}</strong>
+        {% if message.dateSent %}
+            <span class="light">{{ "sent {date}"|t('corndog', { date: message.dateSent|datetime('short') }) }}</span>
+        {% elseif message.dateCreated %}
+            <span class="light">{{ message.dateCreated|datetime('short') }}</span>
+        {% endif %}
+        {% if message.duration %}
+            <span class="light">· {{ "{ms} ms"|t('corndog', { ms: message.duration }) }}</span>
+        {% endif %}
+    </div>
+
+    {% if message.error %}
+        <div class="corndog-notice corndog-notice--error">
+            <strong>{{ "The transport said:"|t('corndog') }}</strong>
+            <p>{{ message.error }}</p>
+        </div>
+    {% endif %}
+
+    <div class="corndog-columns">
+        <div class="corndog-column">
+            <h2>{{ "Message"|t('corndog') }}</h2>
+            <table class="data fullwidth corndog-facts">
+                <tbody>
+                    <tr><th>{{ "Subject"|t('corndog') }}</th><td>{{ message.subject ?: '—' }}</td></tr>
+                    <tr><th>{{ "From"|t('corndog') }}</th><td>{{ message.fromLine ?: '—' }}</td></tr>
+                    <tr><th>{{ "To"|t('corndog') }}</th><td>{{ message.toLine ?: '—' }}</td></tr>
+                    {% if message.ccAddresses %}
+                        <tr><th>{{ "Cc"|t('corndog') }}</th><td>{{ message.ccAddresses|column('email')|join(', ') }}</td></tr>
+                    {% endif %}
+                    {% if message.bccAddresses %}
+                        <tr><th>{{ "Bcc"|t('corndog') }}</th><td>{{ message.bccAddresses|column('email')|join(', ') }}</td></tr>
+                    {% endif %}
+                    {% if message.replyToAddresses %}
+                        <tr><th>{{ "Reply to"|t('corndog') }}</th><td>{{ message.replyToAddresses|column('email')|join(', ') }}</td></tr>
+                    {% endif %}
+                    <tr><th>{{ "Size"|t('corndog') }}</th><td>{{ message.sizeLabel }}</td></tr>
+                    {% if message.attachments %}
+                        <tr>
+                            <th>{{ "Attachments"|t('corndog') }}</th>
+                            <td>
+                                {% for attachment in message.attachments %}
+                                    <div>{{ attachment.name ?: "(unnamed)"|t('corndog') }} <span class="light">{{ attachment.type }}</span></div>
+                                {% endfor %}
+                                <div class="light smalltext">{{ "Corndog records what was attached, never the file itself."|t('corndog') }}</div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="corndog-column">
+            <h2>{{ "Where it came from"|t('corndog') }}</h2>
+            <table class="data fullwidth corndog-facts">
+                <tbody>
+                    <tr><th>{{ "Sender"|t('corndog') }}</th><td>{{ message.sourceLabel ?: "Unknown"|t('corndog') }}</td></tr>
+                    {% if message.messageKey %}
+                        <tr><th>{{ "System message"|t('corndog') }}</th><td><code>{{ message.messageKey }}</code></td></tr>
+                    {% endif %}
+                    {% if message.originTemplate %}
+                        <tr><th>{{ "Template"|t('corndog') }}</th><td><code>{{ message.originTemplate }}</code></td></tr>
+                    {% endif %}
+                    {% if message.originClass %}
+                        <tr>
+                            <th>{{ "Called from"|t('corndog') }}</th>
+                            <td>
+                                <code>{{ message.originClass }}{{ message.originMethod ? '::' ~ message.originMethod ~ '()' }}</code>
+                                {% if message.originFile %}
+                                    <div class="light smalltext">{{ message.originFile }}{{ message.originLine ? ':' ~ message.originLine }}</div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+                    {% if message.jobClass %}
+                        <tr><th>{{ "Queue job"|t('corndog') }}</th><td><code>{{ message.jobClass }}</code></td></tr>
+                    {% endif %}
+                    <tr><th>{{ "Context"|t('corndog') }}</th><td>{{ message.context }}</td></tr>
+                    {% if message.site %}
+                        <tr><th>{{ "Site"|t('corndog') }}</th><td>{{ message.site.name }}</td></tr>
+                    {% endif %}
+                    {% if message.user %}
+                        <tr><th>{{ "Triggered by"|t('corndog') }}</th><td>{{ message.user.username }}</td></tr>
+                    {% endif %}
+                    {% if message.requestUrl %}
+                        <tr><th>{{ "Request"|t('corndog') }}</th><td class="corndog-wrap"><code>{{ message.requestUrl }}</code></td></tr>
+                    {% endif %}
+                    {% if message.ipAddress %}
+                        <tr><th>{{ "IP"|t('corndog') }}</th><td>{{ message.ipAddress }}</td></tr>
+                    {% endif %}
+                    <tr><th>{{ "Transport"|t('corndog') }}</th><td><code>{{ message.transport ?: '—' }}</code></td></tr>
+                    {% if message.messageId %}
+                        <tr><th>{{ "Message ID"|t('corndog') }}</th><td class="corndog-wrap"><code>{{ message.messageId }}</code></td></tr>
+                    {% endif %}
+                    {% if resentFrom %}
+                        <tr>
+                            <th>{{ "Resend of"|t('corndog') }}</th>
+                            <td><a href="{{ url('corndog/message/' ~ resentFrom.id) }}">{{ resentFrom.subject ?: "(no subject)"|t('corndog') }}</a></td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if message.isTracked %}
+        <h2>{{ "Tracking"|t('corndog') }}</h2>
+        <div class="corndog-summary corndog-summary--tight">
+            <div class="corndog-stat">
+                <span class="corndog-stat-number">{{ message.opens }}</span>
+                <span class="corndog-stat-label">{{ "opens"|t('corndog') }}</span>
+            </div>
+            <div class="corndog-stat">
+                <span class="corndog-stat-number">{{ message.clicks }}</span>
+                <span class="corndog-stat-label">{{ "clicks"|t('corndog') }}</span>
+            </div>
+            <div class="corndog-stat">
+                <span class="corndog-stat-number">{{ message.dateFirstOpened ? message.dateFirstOpened|datetime('short') : '—' }}</span>
+                <span class="corndog-stat-label">{{ "first opened"|t('corndog') }}</span>
+            </div>
+        </div>
+
+        {% if events %}
+            <table class="data fullwidth corndog-events">
+                <thead>
+                    <tr>
+                        <th class="thin">{{ "Event"|t('corndog') }}</th>
+                        <th>{{ "Where"|t('corndog') }}</th>
+                        <th class="thin">{{ "When"|t('corndog') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td class="thin">{{ event.type == 'open' ? "Open"|t('corndog') : "Click"|t('corndog') }}</td>
+                            <td class="corndog-wrap">{{ event.url ? event.url : '—' }}{% if event.ipAddress %}<div class="light smalltext">{{ event.ipAddress }}</div>{% endif %}</td>
+                            <td class="thin nowrap"><span class="light">{{ event.dateCreated ? event.dateCreated|datetime('short') : '—' }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="light">{{ "Nothing recorded yet. An email that has not been opened, or a mail client that blocks images — the two look the same from here, which is worth remembering before reading much into an open rate."|t('corndog') }}</p>
+        {% endif %}
+    {% endif %}
+
+    {% if canReadBodies %}
+        <h2>{{ "What was sent"|t('corndog') }}</h2>
+        {% if message.hasBody %}
+            <div class="corndog-body-tabs">
+                <button type="button" class="btn active" data-corndog-tab="rendered">{{ "Rendered"|t('corndog') }}</button>
+                {% if message.htmlBody %}<button type="button" class="btn" data-corndog-tab="html">{{ "HTML source"|t('corndog') }}</button>{% endif %}
+                {% if message.textBody %}<button type="button" class="btn" data-corndog-tab="text">{{ "Plain text"|t('corndog') }}</button>{% endif %}
+                {% if message.headers %}<button type="button" class="btn" data-corndog-tab="headers">{{ "Headers"|t('corndog') }}</button>{% endif %}
+            </div>
+
+            {# The body is rendered in a sandboxed iframe. An email is a whole HTML document written
+               by somebody else, and dropping one into this page lets it restyle the control panel. #}
+            <div class="corndog-panel" data-corndog-panel="rendered">
+                <iframe src="{{ url('corndog/message/' ~ message.id ~ '/body') }}" sandbox="" title="{{ 'Message body'|t('corndog') }}" class="corndog-preview"></iframe>
+            </div>
+            {% if message.htmlBody %}
+                <div class="corndog-panel hidden" data-corndog-panel="html"><pre class="corndog-source">{{ message.htmlBody }}</pre></div>
+            {% endif %}
+            {% if message.textBody %}
+                <div class="corndog-panel hidden" data-corndog-panel="text"><pre class="corndog-source">{{ message.textBody }}</pre></div>
+            {% endif %}
+            {% if message.headers %}
+                <div class="corndog-panel hidden" data-corndog-panel="headers">
+                    <table class="data fullwidth corndog-facts">
+                        <tbody>
+                            {% for name, value in message.headers %}
+                                <tr><th>{{ name }}</th><td class="corndog-wrap"><code>{{ value }}</code></td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="light">{{ "No body was stored for this message."|t('corndog') }}</p>
+        {% endif %}
+    {% endif %}
+
+    <div class="corndog-actions">
+        {% if canSend %}
+            <a class="btn submit" href="{{ url('corndog/message/' ~ message.id ~ '/resend') }}">{{ "Resend…"|t('corndog') }}</a>
+        {% endif %}
+        {% if canManage %}
+            <form method="post" class="corndog-inline-form">
+                {{ csrfInput() }}
+                <input type="hidden" name="action" value="corndog/messages/delete">
+                <input type="hidden" name="id" value="{{ message.id }}">
+                {{ redirectInput('corndog') }}
+                <button type="submit" class="btn">{{ "Delete"|t('corndog') }}</button>
+            </form>
+        {% endif %}
+        <a class="btn" href="{{ url('corndog') }}">{{ "Back to the log"|t('corndog') }}</a>
+    </div>
+{% endblock %}

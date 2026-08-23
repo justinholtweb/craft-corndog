@@ -1,0 +1,32 @@
+<div class="corndog-widget">
+    <div class="corndog-summary corndog-summary--tight">
+        <div class="corndog-stat corndog-stat--good">
+            <span class="corndog-stat-number">{{ summary.sent }}</span>
+            <span class="corndog-stat-label">{{ "sent"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat {{ summary.failed > 0 ? 'corndog-stat--bad' }}">
+            <span class="corndog-stat-number">{{ summary.failed }}</span>
+            <span class="corndog-stat-label">{{ "failed"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat">
+            <span class="corndog-stat-number">{{ days }}</span>
+            <span class="corndog-stat-label">{{ "days"|t('corndog') }}</span>
+        </div>
+    </div>
+
+    {% if recent %}
+        <ul class="corndog-widget-list">
+            {% for message in recent %}
+                <li>
+                    <span class="status {{ message.statusColour }}"></span>
+                    <a href="{{ url('corndog/message/' ~ message.id) }}">{{ message.subject ?: "(no subject)"|t('corndog') }}</a>
+                    <span class="light">{{ message.toLine|slice(0, 40) }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="light">{{ "Nothing sent yet."|t('corndog') }}</p>
+    {% endif %}
+
+    <p><a href="{{ url('corndog') }}">{{ "Open the email log"|t('corndog') }}</a></p>
+</div>

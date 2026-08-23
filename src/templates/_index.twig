@@ -1,0 +1,206 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = "Email log"|t('corndog') %}
+{% set selectedSubnavItem = 'log' %}
+{% set bodyClass = 'corndog' %}
+
+{% do view.registerAssetBundle('justinholtweb\\corndog\\web\\assets\\cp\\CpAsset') %}
+
+{% set busiest = daily is not empty ? max(daily|column('total')) : 0 %}
+{% set peak = busiest > 0 ? busiest : 1 %}
+
+{% block content %}
+    {% if not settings.enabled %}
+        <div class="corndog-notice corndog-notice--warning">
+            {{ "Logging is switched off in the settings, so nothing new is being recorded."|t('corndog') }}
+        </div>
+    {% endif %}
+
+    {% if settings.stopSending %}
+        <div class="corndog-notice corndog-notice--warning">
+            {{ "“Stop sending” is on. Every message is being logged and none of them are leaving the server."|t('corndog') }}
+        </div>
+    {% endif %}
+
+    <div class="corndog-summary">
+        <div class="corndog-stat">
+            <span class="corndog-stat-number">{{ summary.total }}</span>
+            <span class="corndog-stat-label">{{ "messages, 30 days"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat corndog-stat--good">
+            <span class="corndog-stat-number">{{ summary.sent }}</span>
+            <span class="corndog-stat-label">{{ "sent"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat {{ summary.failed > 0 ? 'corndog-stat--bad' }}">
+            <span class="corndog-stat-number">{{ summary.failed }}</span>
+            <span class="corndog-stat-label">{{ "failed"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat">
+            <span class="corndog-stat-number">{{ summary.opened }}</span>
+            <span class="corndog-stat-label">{{ "opened"|t('corndog') }}</span>
+        </div>
+        <div class="corndog-stat">
+            <span class="corndog-stat-number">{{ summary.clicked }}</span>
+            <span class="corndog-stat-label">{{ "clicked"|t('corndog') }}</span>
+        </div>
+    </div>
+
+    <div class="corndog-chart">
+        <svg viewBox="0 0 620 120" role="img" aria-label="{{ 'Messages per day for the last 30 days'|t('corndog') }}">
+            {% for i, day in daily %}
+                {% set x = i * 20 + 4 %}
+                {% set sentHeight = day.sent > 0 ? (day.sent / peak * 96)|round(0, 'ceil') : 0 %}
+                {% set failedHeight = day.failed > 0 ? (day.failed / peak * 96)|round(0, 'ceil') : 0 %}
+                {% set blockedHeight = day.blocked > 0 ? (day.blocked / peak * 96)|round(0, 'ceil') : 0 %}
+                <g>
+                    <title>{{ day.label }} — {{ "{sent} sent, {failed} failed"|t('corndog', { sent: day.sent, failed: day.failed }) }}</title>
+                    <rect class="corndog-bar-track" x="{{ x }}" y="4" width="14" height="96" rx="2"></rect>
+                    {% set y = 100 %}
+                    {% if sentHeight %}
+                        {% set y = y - sentHeight %}
+                        <rect class="corndog-bar corndog-bar--sent" x="{{ x }}" y="{{ y }}" width="14" height="{{ sentHeight }}" rx="2"></rect>
+                    {% endif %}
+                    {% if blockedHeight %}
+                        {% set y = y - blockedHeight %}
+                        <rect class="corndog-bar corndog-bar--blocked" x="{{ x }}" y="{{ y }}" width="14" height="{{ blockedHeight }}" rx="2"></rect>
+                    {% endif %}
+                    {% if failedHeight %}
+                        {% set y = y - failedHeight %}
+                        <rect class="corndog-bar corndog-bar--failed" x="{{ x }}" y="{{ y }}" width="14" height="{{ failedHeight }}" rx="2"></rect>
+                    {% endif %}
+                </g>
+            {% endfor %}
+            <line class="corndog-axis" x1="0" y1="100.5" x2="620" y2="100.5"></line>
+        </svg>
+        <div class="corndog-chart-labels">
+            <span>{{ (daily|first).label }}</span>
+            <span>{{ (daily|last).label }}</span>
+        </div>
+    </div>
+
+    <form method="get" class="corndog-filters">
+        {{ forms.text({ name: 'search', value: options.search, placeholder: "Subject, address, error"|t('corndog'), size: 26 }) }}
+        {{ forms.select({
+            name: 'status',
+            value: options.status,
+            options: [
+                { value: '', label: "Any status"|t('corndog') },
+                { value: 'sent', label: "Sent"|t('corndog') },
+                { value: 'failed', label: "Failed"|t('corndog') },
+                { value: 'blocked', label: "Not sent"|t('corndog') },
+                { value: 'pending', label: "Unfinished"|t('corndog') },
+            ],
+        }) }}
+        {# Built with map rather than a loop: a {% set %} inside {% for %} is scoped to the loop
+           body in Twig, so an accumulator written that way is empty by the time it is read. #}
+        {% set sourceOptions = [{ value: '', label: "Any sender"|t('corndog') }]|merge(
+            sources|map(source => { value: source.handle, label: source.label ~ ' (' ~ source.total ~ ')' })
+        ) %}
+        {{ forms.select({ name: 'source', value: options.source, options: sourceOptions }) }}
+        <button type="submit" class="btn">{{ "Filter"|t('corndog') }}</button>
+        {% if options.search or options.status or options.source %}
+            <a class="btn" href="{{ url('corndog') }}">{{ "Clear filters"|t('corndog') }}</a>
+        {% endif %}
+        {% set exportParams = options|filter((value, key) => value and key in ['search', 'status', 'source', 'siteId']) %}
+        <a class="btn" href="{{ actionUrl('corndog/messages/export', exportParams) }}">{{ "Export CSV"|t('corndog') }}</a>
+    </form>
+
+    {% if messages|length %}
+        <table class="data fullwidth corndog-log">
+            <thead>
+                <tr>
+                    <th class="thin">{{ "Status"|t('corndog') }}</th>
+                    <th>{{ "Subject"|t('corndog') }}</th>
+                    <th>{{ "To"|t('corndog') }}</th>
+                    <th>{{ "Sender"|t('corndog') }}</th>
+                    <th class="thin">{{ "Tracking"|t('corndog') }}</th>
+                    <th class="thin">{{ "Sent"|t('corndog') }}</th>
+                    <th class="thin"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for message in messages %}
+                    <tr data-id="{{ message.id }}">
+                        <td class="thin">
+                            <span class="status {{ message.statusColour }}" title="{{ message.statusLabel }}"></span>
+                            <span class="corndog-status-label">{{ message.statusLabel }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ url('corndog/message/' ~ message.id) }}">{{ message.subject ?: "(no subject)"|t('corndog') }}</a>
+                            {% if message.error %}
+                                <div class="corndog-error smalltext">{{ message.error|slice(0, 160) }}</div>
+                            {% elseif message.preview %}
+                                <div class="light smalltext">{{ message.preview(90) }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="corndog-address">{{ message.toLine ?: '—' }}</span>
+                            {% if message.attachmentCount %}
+                                <div class="light smalltext">{{ "{count} attachments"|t('corndog', { count: message.attachmentCount }) }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="corndog-pill">{{ message.sourceLabel ?: "Unknown"|t('corndog') }}</span>
+                            {% if message.context != 'web' %}
+                                <div class="light smalltext">{{ message.context }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="thin nowrap">
+                            {% if message.isTracked %}
+                                <span class="corndog-track {{ message.opens ? 'corndog-track--on' }}" title="{{ 'Opens'|t('corndog') }}">◉ {{ message.opens }}</span>
+                                <span class="corndog-track {{ message.clicks ? 'corndog-track--on' }}" title="{{ 'Clicks'|t('corndog') }}">↗ {{ message.clicks }}</span>
+                            {% else %}
+                                <span class="light">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="thin nowrap"><span class="light">{{ message.dateCreated ? message.dateCreated|datetime('short') : '—' }}</span></td>
+                        <td class="thin nowrap">
+                            <a class="btn small" href="{{ url('corndog/message/' ~ message.id) }}">{{ "Open"|t('corndog') }}</a>
+                            {% if canManage %}
+                                <button type="button" class="btn small corndog-delete" data-id="{{ message.id }}">{{ "Delete"|t('corndog') }}</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if pageCount > 1 %}
+            <div class="corndog-pagination">
+                {% for p in 1..pageCount %}
+                    {% if p == 1 or p == pageCount or (p > page - 3 and p < page + 3) %}
+                        {% set params = { page: p } %}
+                        {% if options.search %}{% set params = params|merge({ search: options.search }) %}{% endif %}
+                        {% if options.status %}{% set params = params|merge({ status: options.status }) %}{% endif %}
+                        {% if options.source %}{% set params = params|merge({ source: options.source }) %}{% endif %}
+                        <a class="btn small {{ p == page ? 'active' }}" href="{{ url('corndog', params) }}">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if canManage %}
+            <form method="post" class="corndog-clear">
+                {{ csrfInput() }}
+                <input type="hidden" name="action" value="corndog/messages/clear">
+                {% for key, value in { search: options.search, status: options.status, source: options.source } %}
+                    {% if value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                {% endfor %}
+                {{ redirectInput('corndog') }}
+                <button type="submit" class="btn small">
+                    {% if options.search or options.status or options.source %}
+                        {{ "Delete the {count} entries these filters match"|t('corndog', { count: total }) }}
+                    {% else %}
+                        {{ "Delete the whole log"|t('corndog') }}
+                    {% endif %}
+                </button>
+            </form>
+        {% endif %}
+    {% else %}
+        <div class="zilch">
+            <p>{{ "No messages here yet. Send a test to check the plumbing."|t('corndog') }}</p>
+            <p><a class="btn submit" href="{{ url('corndog/test') }}">{{ "Send a test"|t('corndog') }}</a></p>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% import "_includes/forms" as forms %}
+
+{{ forms.textField({
+    label: "Days to count"|t('corndog'),
+    id: 'days',
+    name: 'days',
+    value: widget.days,
+    size: 6,
+    type: 'number',
+    errors: widget.getErrors('days'),
+}) }}

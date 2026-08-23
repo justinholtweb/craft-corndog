@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <!--
+    Watermark: the corn dog drawn as an outline, with the icon's rounded tile stripped.
+
+    The same two corrections every deck in this family carries. The tile goes because at 900px
+    across a slide its edge is a hard rectangle laid over the artwork. The fill goes because a
+    filled corn dog at 5 per cent opacity is a soft grey lozenge — the three ridges and the stick,
+    which are the only things that make the shape a corn dog rather than a pill, disappear into
+    it. Stroked, every segment reads.
+
+    The paths are the ones src/icon.svg fills in #FEFEFE, under the same transform, so the three
+    files cannot drift.
+  -->
+  <g transform="translate(-0.6 10.8) rotate(-40 50 50)">
+    <rect x="45.75" y="60" width="8.5" height="28" rx="4.25"/>
+    <path d="M50,14 A18,18 0 0 1 68,32 V48 A18,18 0 0 1 50,66 A18,18 0 0 1 32,48 V32 A18,18 0 0 1 50,14 Z"/>
+    <path d="M37.5,27 H62.5 A2.25,2.25 0 0 1 62.5,31.5 H37.5 A2.25,2.25 0 0 1 37.5,27 Z"/>
+    <path d="M37.5,38 H62.5 A2.25,2.25 0 0 1 62.5,42.5 H37.5 A2.25,2.25 0 0 1 37.5,38 Z"/>
+    <path d="M37.5,49 H62.5 A2.25,2.25 0 0 1 62.5,53.5 H37.5 A2.25,2.25 0 0 1 37.5,49 Z"/>
+  </g>
+</svg>

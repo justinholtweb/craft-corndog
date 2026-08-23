@@ -1,0 +1,89 @@
+{% extends "_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set title = "Send a test"|t('corndog') %}
+{% set selectedSubnavItem = 'test' %}
+{% set bodyClass = 'corndog' %}
+{% set fullPageForm = true %}
+
+{% do view.registerAssetBundle('justinholtweb\\corndog\\web\\assets\\cp\\CpAsset') %}
+
+{% block actionButton %}
+    <button type="submit" class="btn submit">{{ "Send it"|t('corndog') }}</button>
+{% endblock %}
+
+{% block content %}
+    <input type="hidden" name="action" value="corndog/tools/test">
+
+    {% if result %}
+        {% if result.success %}
+            <div class="corndog-notice corndog-notice--good">
+                {{ "Sent. The transport accepted it."|t('corndog') }}
+                {% if result.messageId %}
+                    <a href="{{ url('corndog/message/' ~ result.messageId) }}">{{ "See the log entry"|t('corndog') }}</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="corndog-notice corndog-notice--error">
+                <strong>{{ "It did not send."|t('corndog') }}</strong>
+                <p>{{ result.error }}</p>
+                {% if result.messageId %}
+                    <a href="{{ url('corndog/message/' ~ result.messageId) }}">{{ "See the log entry"|t('corndog') }}</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% if stopSending %}
+        <div class="corndog-notice corndog-notice--warning">
+            {{ "“Stop sending” is switched on, so this test will be logged and held rather than delivered."|t('corndog') }}
+        </div>
+    {% endif %}
+
+    <div class="corndog-notice">
+        {{ "Going out as {from} over {transport}."|t('corndog', {
+            from: fromName ? fromName ~ ' <' ~ fromEmail ~ '>' : fromEmail,
+            transport: transport ? transport|split('\\')|last : "the site’s mail settings"|t('corndog'),
+        }) }}
+        <a href="{{ url('settings/email') }}">{{ "Mail settings"|t('corndog') }}</a>
+    </div>
+
+    {{ forms.textField({
+        label: "To"|t('corndog'),
+        instructions: "Commas or semicolons between addresses."|t('corndog'),
+        id: 'to',
+        name: 'to',
+        value: values.to,
+        required: true,
+    }) }}
+
+    {{ forms.textField({
+        label: "Subject"|t('corndog'),
+        id: 'subject',
+        name: 'subject',
+        value: values.subject,
+        placeholder: "Test message from {site}"|t('corndog', { site: craft.app.sites.primarySite.name }),
+    }) }}
+
+    {{ forms.textareaField({
+        label: "Body"|t('corndog'),
+        id: 'body',
+        name: 'body',
+        value: values.body,
+        rows: 6,
+        placeholder: "Leave empty for the default."|t('corndog'),
+    }) }}
+
+    {{ forms.editableTableField({
+        label: "Extra headers"|t('corndog'),
+        instructions: "Useful for the headers a delivery service acts on — `X-PM-Message-Stream`, `X-Mailgun-Tag`, a custom `Reply-To`."|t('corndog'),
+        id: 'headers',
+        name: 'headers',
+        cols: {
+            name: { heading: "Header"|t('corndog'), type: 'singleline', width: '40%' },
+            value: { heading: "Value"|t('corndog'), type: 'singleline' },
+        },
+        rows: values.headers,
+        addRowLabel: "Add a header"|t('corndog'),
+    }) }}
+{% endblock %}
